@@ -79,13 +79,15 @@
     const tradeEquity = Math.max(0, tradeValue - tradePayoff);
     const override = clamp0(num(v.amountFinanced));
 
-    // Sales tax: tax the negotiated price + add-ons + doc fee, plus the rebate when it is
-    // treated as taxable (e.g. Texas), minus the trade-in allowance where that's allowed.
+    // Sales tax base: negotiated price + add-ons + doc fee.
+    // If the rebate is taxable (e.g. Texas) it does NOT reduce the taxable amount;
+    // if it isn't, the rebate comes off the taxable amount first. Trade-in allowance
+    // reduces it where that's allowed.
     let taxableBase =
       sellingPrice +
       addOns +
-      docFee +
-      (v.taxRebate ? rebate : 0) -
+      docFee -
+      (v.taxRebate ? 0 : rebate) -
       (v.tradeReducesTax ? tradeValue : 0);
     taxableBase = Math.max(0, taxableBase);
     const tax = (taxableBase * taxRate) / 100;

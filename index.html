@@ -3,17 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Car Payment Lab — calm car-deal comparisons</title>
-  <meta name="description" content="Compare monthly car payments across cars, loan terms, interest rates and down payments. Built for the phone, works offline, nothing leaves your device.">
+  <title>Nomadik Auto — calm car-deal comparisons</title>
+  <meta name="description" content="Nomadik Auto — compare monthly car payments across cars, loan terms, interest rates and down payments. Built for the phone, works offline, nothing leaves your device.">
   <meta name="theme-color" content="#e7f0f8">
   <meta name="color-scheme" content="light">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Car Lab">
+  <meta name="apple-mobile-web-app-title" content="Nomadik Auto">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-180.png">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%235d9ec9'/%3E%3Ctext x='32' y='45' font-family='system-ui,sans-serif' font-size='36' font-weight='700' text-anchor='middle' fill='%23fff'%3E%24%3C/text%3E%3C/svg%3E">
+  <link rel="icon" type="image/png" href="icon-192.png">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -32,7 +32,7 @@
         </span>
         <div>
           <p class="kicker">breathe · compare · decide</p>
-          <h1>Car Payment Lab</h1>
+          <h1>Nomadik Auto</h1>
         </div>
       </div>
       <button type="button" class="btn-icon btn-add" id="btn-top-add" aria-label="Add a car" title="Add a car">
@@ -91,10 +91,16 @@
         </div>
       </div>
       <div id="cars-list" class="car-list"></div>
-      <button type="button" class="btn btn-primary btn-add-car" id="btn-add-car">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-        Add a car
-      </button>
+      <div class="cars-actions">
+        <button type="button" class="btn btn-primary btn-add-car" id="btn-add-car">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          Add a car
+        </button>
+        <button type="button" class="btn btn-import" id="btn-import-car">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1.5 1.5"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1.5-1.5"/></svg>
+          Import from link
+        </button>
+      </div>
 
       <div class="card tools-card">
         <h3 class="tools-title">Share &amp; tools</h3>
@@ -116,6 +122,10 @@
         <div id="sheet-out"></div>
       </div>
     </section>
+
+    <footer class="site-footer">
+      <p>Nomadik Auto · a calmer way to shop for a car, from the folks at Nomadik Yoga.</p>
+    </footer>
   </main>
 
   <nav class="tabbar" role="tablist" aria-label="Sections">
@@ -158,6 +168,7 @@
   <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
 
   <script src="math.js"></script>
+  <script src="import.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

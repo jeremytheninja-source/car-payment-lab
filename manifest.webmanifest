@@ -1,7 +1,7 @@
 {
-  "name": "Car Payment Lab",
-  "short_name": "Car Lab",
-  "description": "Compare monthly car payments across cars, loan terms, interest rates and down payments.",
+  "name": "Nomadik Auto",
+  "short_name": "Nomadik Auto",
+  "description": "Nomadik Auto — compare monthly car payments across cars, loan terms, interest rates and down payments.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

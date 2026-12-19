@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Publish Car Payment Lab to GitHub Pages.
+# Publish Nomadik Auto to GitHub Pages.
 #   ./deploy.sh <github-username> [repo-name]
 # Uses the GitHub CLI when it's installed and signed in; otherwise plain git
 # (then you flip the Pages switch once in the repo settings).
@@ -16,7 +16,7 @@ if [ ! -d .git ]; then
 fi
 git add -A
 if ! git diff --cached --quiet 2>/dev/null; then
-  git commit -qm "Car Payment Lab: compare two car deals side by side"
+  git commit -qm "Nomadik Auto: car payment comparison app"
 fi
 git branch -M "$BRANCH" 2>/dev/null || true
 

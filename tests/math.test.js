@@ -60,13 +60,13 @@ test("aprFromPayment returns null when the payment cannot even cover principal",
 test("computeDeal builds amount financed, tax and totals", () => {
   const d = M.computeDeal(baseVehicle(), 0, 5, 60);
   assert.equal(d.sellingPrice, 42000);
-  assert.equal(d.taxableBase, 43750); // 42,000 + 250 doc + 1,500 rebate
-  approx(d.tax, 3609.375, 0.001);
+  assert.equal(d.taxableBase, 42250); // 42,000 + 250 doc; taxable rebate does not lower the base
+  approx(d.tax, 3485.625, 0.001);
   assert.equal(d.govFees, 550);
-  approx(d.totalPrice, 46159.375, 0.001);
-  approx(d.amountFinanced, 44659.375, 0.001);
+  approx(d.totalPrice, 46035.625, 0.001);
+  approx(d.amountFinanced, 44535.625, 0.001); // price + fees + tax - 1,500 rebate
   assert.equal(d.cashAtSigning, 0);
-  approx(d.monthly, M.paymentFor(44659.375, 5, 60), 1e-9);
+  approx(d.monthly, M.paymentFor(44535.625, 5, 60), 1e-9);
   approx(d.financeCharge, d.monthly * 60 - d.amountFinanced, 1e-6);
   approx(d.totalCost, d.monthly * 60, 1e-6);
 });
@@ -87,7 +87,7 @@ test("taxes & fees can be paid at signing instead of financed", () => {
   const fin = M.computeDeal(baseVehicle(), 0, 5, 60);
   const up = M.computeDeal(baseVehicle({ financeFees: false }), 0, 5, 60);
   assert.equal(up.amountFinanced, 40500); // 42,000 - 1,500 rebate
-  approx(up.cashAtSigning, 550 + 3609.375, 0.001);
+  approx(up.cashAtSigning, 550 + 3485.625, 0.001);
   approx(up.totalCost, up.monthly * 60 + up.cashAtSigning, 1e-6);
   assert.ok(up.monthly < fin.monthly, "smaller loan -> smaller payment");
   assert.ok(up.totalCost < fin.totalCost, "borrowing less means less interest");
@@ -96,13 +96,14 @@ test("taxes & fees can be paid at signing instead of financed", () => {
 
 test("rebate taxability and trade-in tax credit toggles work", () => {
   const rebateNotTaxed = M.computeDeal(baseVehicle({ taxRebate: false }), 0, 5, 60);
-  assert.equal(rebateNotTaxed.taxableBase, 42250); // 42,000 + 250 doc
+  assert.equal(rebateNotTaxed.taxableBase, 40750); // 42,000 + 250 doc - 1,500 rebate
+  assert.equal(rebateNotTaxed.taxableBase, M.computeDeal(baseVehicle(), 0, 5, 60).taxableBase - 1500);
   assert.ok(rebateNotTaxed.tax < M.computeDeal(baseVehicle(), 0, 5, 60).tax);
 
   const trade = M.computeDeal(baseVehicle({ tradeValue: 8000, tradePayoff: 3000 }), 0, 5, 60);
   assert.equal(trade.tradeEquity, 5000);
-  assert.equal(trade.taxableBase, 35750); // 43,750 - 8,000 trade allowance
-  approx(trade.amountFinanced, 42000 + 550 + 2949.375 - 1500 - 5000, 0.001);
+  assert.equal(trade.taxableBase, 34250); // 42,250 - 8,000 trade allowance
+  approx(trade.amountFinanced, 42000 + 550 + 2825.625 - 1500 - 5000, 0.001);
   approx(trade.totalCost, trade.monthly * 60 + 5000, 1e-6); // trade equity counts toward cost
 
   const noTradeCredit = M.computeDeal(baseVehicle({ tradeValue: 8000, tradePayoff: 3000, tradeReducesTax: false }), 0, 5, 60);

@@ -9,7 +9,9 @@
   "use strict";
 
   var M = window.CarMath;
-  var STORAGE_KEY = "car-payment-lab:v2";
+  var NI = window.NomadikImport;
+  var STORAGE_KEY = "nomadik-auto:v2";
+  var LEGACY_KEY = "car-payment-lab:v2";
   var SHEET_DOWNS = [0, 4000, 8000];
   var SHEET_TERMS = [48, 72];
   var MAX_DOWN_ROWS = 40;
@@ -222,7 +224,7 @@
       } catch (e) {}
     }
     try {
-      var saved = localStorage.getItem(STORAGE_KEY);
+      var saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
       if (saved) return mergeState(JSON.parse(saved));
     } catch (e) {}
     return defaultState();
@@ -235,6 +237,7 @@
   var lastFocus = null;
   var bannerDismissed = false;
   var urlTimer = null;
+  var importJob = 0;
 
   /* ───────────────────────────── derived data ───────────────────────────── */
 
@@ -653,7 +656,8 @@
 
   /* ───────────────────────────── car editor ───────────────────────────── */
 
-  function openCarEditor(carId) {
+  function openCarEditor(carId, opts) {
+    opts = opts || {};
     var existing = carId ? carById(carId) : null;
     var draft;
     if (existing) {
@@ -673,6 +677,150 @@
       });
     }
     openSheet({ kind: "car", mode: existing ? "edit" : "add", carId: existing ? existing.id : null, draft: draft });
+    if (opts.focusImport) {
+      var ta = document.getElementById("import-input");
+      if (ta) ta.focus();
+    }
+  }
+
+  /* ───────────────────────────── import from a dealer link ───────────────────────────── */
+
+  var IMPORT_NAME_KEYS = ["selling", "msrp", "rebate", "addOns", "docFee", "regFee", "tradeValue", "taxRate"];
+
+  function importNote(kind, html) {
+    var el = document.getElementById("import-result");
+    if (el) {
+      el.className = "import-result " + kind;
+      el.innerHTML = html;
+      el.hidden = false;
+    }
+    if (sheetState && sheetState.kind === "car") {
+      sheetState.importNote = html;
+      sheetState.importClass = kind;
+    }
+  }
+
+  function importBusy(on) {
+    var btn = ui.sheetBody.querySelector("[data-import-go]");
+    if (!btn) return;
+    btn.disabled = !!on;
+    btn.textContent = on ? "Reading…" : "Fetch & fill";
+  }
+
+  function importBlockedMessage(err) {
+    var blocked = err && err.code === "no-data";
+    var head = blocked
+      ? "Couldn’t pull prices from that link — big dealer sites usually block robots."
+      : "Couldn’t reach that link (it timed out or is protected).";
+    return (
+      head +
+      '<br><span class="import-tip">Open the listing in your browser, copy the page text (long-press → Select All → Copy), and paste it here instead — that always works.</span>'
+    );
+  }
+
+  function runImportFromEditor() {
+    if (!sheetState || sheetState.kind !== "car") return;
+    var input = document.getElementById("import-input");
+    if (!input) return;
+    var raw = String(input.value || "").trim();
+    var st = sheetState;
+
+    if (!raw) {
+      importNote("warn", "Paste a dealer listing link first — or paste the text of the listing page.");
+      input.focus();
+      return;
+    }
+
+    var job = ++importJob;
+
+    // Pasted page text (contains dollar amounts) → parse it right here, no network needed.
+    if (/\$\s?\d[\d,]{2,}/.test(raw)) {
+      var parsed = NI.extractListing(raw);
+      if (NI.scoreOf(parsed).total === 0) {
+        importNote("warn", importBlockedMessage({ code: "no-data" }));
+        return;
+      }
+      applyImport(st, parsed, null);
+      return;
+    }
+
+    var url = NI.findUrl(raw);
+    if (!url) {
+      importNote("warn", "That doesn’t look like a link or a page with prices. Paste the listing’s link — or copy the text of the listing page and paste it here.");
+      input.focus();
+      return;
+    }
+
+    importBusy(true);
+    importNote("busy", '<span class="spin"></span>Reading the listing…');
+
+    NI.importFromUrl(url).then(
+      function (res) {
+        if (job !== importJob || sheetState !== st) return;
+        importBusy(false);
+        applyImport(st, res.data, url);
+      },
+      function (err) {
+        if (job !== importJob || sheetState !== st) return;
+        importBusy(false);
+        importNote("warn", importBlockedMessage(err));
+      }
+    );
+  }
+
+  function applyImport(st, data, url) {
+    var d = st.draft;
+    var assigned = [];
+
+    if (data.name) d.name = String(data.name).slice(0, 60);
+
+    IMPORT_NAME_KEYS.forEach(function (key) {
+      if (data[key] == null) return;
+      d[key] = data[key];
+      // MSRP that was only copied from the selling price is mentioned in the notes instead
+      if (key === "msrp" && data.found.indexOf("msrp") === -1) return;
+      if (key === "taxRate") assigned.push("tax rate <b>" + fmtPct(data[key]) + "</b>");
+      else {
+        var label = { selling: "selling", msrp: "MSRP", rebate: "rebate", addOns: "add-ons", docFee: "doc fee", regFee: "title &amp; reg", tradeValue: "trade-in" }[key];
+        assigned.push(label + " <b>" + fmtMoney(data[key]) + "</b>");
+      }
+    });
+
+    var wanted = [
+      ["selling", "selling price"],
+      ["msrp", "MSRP"],
+      ["rebate", "rebate"],
+      ["docFee", "doc fee"],
+      ["regFee", "title & reg"],
+      ["taxRate", "tax rate"],
+    ];
+    var missing = wanted
+      .filter(function (w) {
+        if (w[0] === "msrp") return data.found.indexOf("msrp") === -1;
+        return data[w[0]] == null;
+      })
+      .map(function (w) { return w[1]; });
+
+    var host = "";
+    if (url) {
+      try {
+        host = new URL(url).hostname.replace(/^www\./, "");
+      } catch (e) {
+        host = "";
+      }
+    }
+
+    var lines = [];
+    lines.push("Filled from " + (host ? "<b>" + esc(host) + "</b>" : "the page text"));
+    if (assigned.length) lines.push(assigned.join(" · "));
+    if (missing.length) lines.push('<span class="import-tip">Not found: ' + esc(missing.join(", ")) + " — check or add those below.</span>");
+    if (data.notes && data.notes.length) lines.push('<span class="import-tip">' + esc(data.notes.join(" ")) + "</span>");
+    lines.push('<span class="import-tip">Review the numbers against the listing before saving.</span>');
+
+    st.importNote = lines.join("<br>");
+    st.importClass = "ok";
+    renderCarEditor();
+    ui.sheetBody.scrollTop = 0;
   }
 
   function fieldHtml(key, label, kind, value, opts) {
@@ -705,7 +853,17 @@
     ui.sheetKicker.textContent = isAdd ? "New car" : "Edit car";
     ui.sheetTitle.textContent = d.name || (isAdd ? "Add a car" : "Car details");
 
+    var importBox =
+      '<div class="import-box">' +
+      '<p class="box-label">Fill from a dealer link</p>' +
+      '<textarea id="import-input" class="import-input" rows="2" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste the listing link — or open the listing, copy the page text and paste it here"></textarea>' +
+      '<div class="import-actions"><button type="button" class="btn btn-primary btn-small" data-import-go>Fetch &amp; fill</button>' +
+      '<span class="hint">Most dealer sites work by link. If a site blocks robots, paste its page text instead.</span></div>' +
+      '<div id="import-result" class="import-result' + (st.importClass ? " " + st.importClass : "") + '"' + (st.importNote ? "" : " hidden") + ">" + (st.importNote || "") + "</div>" +
+      "</div>";
+
     ui.sheetBody.innerHTML =
+      importBox +
       '<fieldset class="fgroup"><div class="fgrid">' +
       fieldHtml("name", "Name (for you)", "text", d.name, { wide: true, placeholder: "e.g. 2025 Sorento LX — Ancira" }) +
       "</div></fieldset>" +
@@ -1201,6 +1359,9 @@
     ui.addCarBtn.addEventListener("click", function () {
       openCarEditor(null);
     });
+    ui.btnImport.addEventListener("click", function () {
+      openCarEditor(null, { focusImport: true });
+    });
     ui.banner.addEventListener("click", function (e) {
       if (e.target.closest("[data-banner-dismiss]")) {
         bannerDismissed = true;
@@ -1296,7 +1457,12 @@
     });
 
     ui.sheetBody.addEventListener("click", function (e) {
-      if (!sheetState || sheetState.kind !== "settings") return;
+      if (!sheetState) return;
+      if (sheetState.kind === "car") {
+        if (e.target.closest("[data-import-go]")) runImportFromEditor();
+        return;
+      }
+      if (sheetState.kind !== "settings") return;
       var rm = e.target.closest("[data-remove-type]");
       if (rm) {
         var type = rm.dataset.removeType;
@@ -1346,6 +1512,11 @@
 
     ui.sheetBody.addEventListener("keydown", function (e) {
       if (e.key !== "Enter") return;
+      if (sheetState && sheetState.kind === "car" && e.target && e.target.id === "import-input" && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        runImportFromEditor();
+        return;
+      }
       if (!sheetState || sheetState.kind !== "settings") return;
       if (e.target.id === "set-term-add") {
         e.preventDefault();
@@ -1399,6 +1570,7 @@
     ui.banner = $("#banner");
     ui.carsList = $("#cars-list");
     ui.addCarBtn = $("#btn-add-car");
+    ui.btnImport = $("#btn-import-car");
     ui.btnShare = $("#btn-share");
     ui.btnPrint = $("#btn-print");
     ui.btnReset = $("#btn-reset");

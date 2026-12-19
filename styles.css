@@ -1488,6 +1488,138 @@ details.more[open] {
   }
 }
 
+
+/* ── cars actions (Add a car / Import from link) ─────────────────────── */
+
+.cars-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.btn-add-car {
+  width: 100%;
+}
+.btn-import {
+  min-height: 52px;
+  padding: 8px 10px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--blue-deep);
+  border-color: var(--blue-mid);
+  background: var(--blue-mist);
+  gap: 6px;
+}
+.btn[aria-busy="true"] {
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.site-footer {
+  padding: 4px 10px 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.site-footer p {
+  margin: 0;
+}
+
+/* ── import-from-link box (inside the car editor sheet) ──────────────── */
+
+.import-box {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--blue-mist);
+}
+.import-input {
+  display: block;
+  width: 100%;
+  min-height: 76px;
+  max-height: 130px;
+  padding: 10px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 13px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.35;
+  resize: vertical;
+}
+.import-input:focus {
+  outline: none;
+  border-color: var(--blue-mid);
+  box-shadow: 0 0 0 3px var(--blue-soft);
+}
+.import-input::placeholder {
+  color: #93a6b6;
+  font-size: 15px;
+}
+.import-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.import-actions .hint {
+  flex: 1 1 150px;
+  min-width: 0;
+}
+.import-result {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--card);
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.import-result[hidden] {
+  display: none;
+}
+.import-result.ok {
+  background: var(--ok-soft);
+  border-color: transparent;
+}
+.import-result.warn {
+  background: var(--warn-soft);
+  border-color: transparent;
+}
+.import-result.busy {
+  background: var(--card);
+}
+.import-result b {
+  color: var(--ink);
+  font-weight: 700;
+}
+.import-tip {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.spin {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 7px;
+  vertical-align: -2px;
+  border: 2px solid var(--line-strong);
+  border-top-color: var(--blue-mid);
+  border-radius: 50%;
+  animation: nomadik-spin 0.7s linear infinite;
+}
+@keyframes nomadik-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 /* ── print ───────────────────────────────────────────────────────────── */
 
 @media print {
@@ -1511,7 +1643,9 @@ details.more[open] {
   .toast,
   .tools-card,
   .banner,
-  .btn-add-car {
+  .btn-add-car,
+  .btn-import,
+  .site-footer {
     display: none !important;
   }
   main#app {

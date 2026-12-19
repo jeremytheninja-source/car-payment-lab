@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Car Payment Lab — compare two dealer quotes</title>
+  <meta name="description" content="Compare monthly car payments across interest rates, loan terms and down payments for two dealer quotes. Everything is calculated in your browser — nothing is sent anywhere.">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Ctext x='32' y='45' font-family='system-ui,sans-serif' font-size='36' font-weight='700' text-anchor='middle' fill='%23fff'%3E%24%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#app">Skip to calculator</a>
+
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">$</span>
+        <div>
+          <h1>Car Payment Lab</h1>
+          <p class="tagline">Two dealer sheets, one honest comparison.</p>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn" id="btn-share">Copy share link</button>
+        <button type="button" class="btn" id="btn-print">Print</button>
+        <button type="button" class="btn btn-quiet" id="btn-reset">Reset</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="app" class="wrap">
+
+    <div id="banner" class="banner" role="status" hidden></div>
+
+    <!-- ── Step 1: inputs ─────────────────────────────────────────────── -->
+    <section class="card" id="inputs-sec" aria-labelledby="h-inputs">
+      <div class="card-head">
+        <div>
+          <p class="eyebrow">Step 1</p>
+          <h2 id="h-inputs">The two deals</h2>
+          <p class="lede">Type in what’s on each sheet — sticker price, discount, rebate, fees, tax, trade-in, or the sheet’s own “amount financed”. Every table below recalculates as you type.</p>
+        </div>
+      </div>
+      <div id="vehicles" class="vehicles"></div>
+    </section>
+
+    <!-- ── Step 2: spotlight ──────────────────────────────────────────── -->
+    <section class="card" id="glance" aria-labelledby="h-glance">
+      <div class="card-head">
+        <div>
+          <p class="eyebrow">Step 2</p>
+          <h2 id="h-glance">A vs B at a glance</h2>
+          <p class="lede">Pick one term, one rate and one down payment to see both cars side by side.</p>
+        </div>
+        <div class="spot-picks" role="group" aria-label="Spotlight scenario">
+          <label class="pick">Term
+            <select id="spot-term"></select>
+          </label>
+          <label class="pick">APR
+            <select id="spot-rate"></select>
+          </label>
+          <label class="pick">Cash down
+            <select id="spot-down"></select>
+          </label>
+        </div>
+      </div>
+      <div id="spot-cards" class="spot-cards"></div>
+      <p id="spot-verdict" class="verdict"></p>
+    </section>
+
+    <!-- ── Step 3: full grid ──────────────────────────────────────────── -->
+    <section class="card" id="grid-sec" aria-labelledby="h-grid">
+      <div class="card-head">
+        <div>
+          <p class="eyebrow">Step 3</p>
+          <h2 id="h-grid">Every combination</h2>
+          <p class="lede">Rows are cash down. Columns are loan term × interest rate. Tap any number to see how it was built and what it costs over the life of the loan.</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="control">
+          <label for="g-metric">Show</label>
+          <select id="g-metric">
+            <option value="payment">Monthly payment</option>
+            <option value="financeCharge">Total interest paid</option>
+            <option value="totalCost">Total cost (down + payments)</option>
+            <option value="amountFinanced">Amount financed</option>
+          </select>
+        </div>
+        <div class="control">
+          <label for="g-view">Vehicles</label>
+          <select id="g-view">
+            <option value="compare">A and B side by side</option>
+            <option value="A">Vehicle A only</option>
+            <option value="B">Vehicle B only</option>
+          </select>
+        </div>
+        <div class="control">
+          <label for="g-budget">Target monthly payment (optional)</label>
+          <div class="inp"><span class="pre">$</span><input id="g-budget" inputmode="decimal" autocomplete="off" placeholder="e.g. 600"></div>
+        </div>
+        <fieldset class="control down-range">
+          <legend>Cash down payments</legend>
+          <div class="range-row">
+            <div class="inp"><span class="pre">$</span><input id="g-down-start" inputmode="numeric" autocomplete="off" aria-label="First down payment"></div>
+            <span class="to">to</span>
+            <div class="inp"><span class="pre">$</span><input id="g-down-end" inputmode="numeric" autocomplete="off" aria-label="Last down payment"></div>
+            <span class="to">in steps of</span>
+            <div class="inp"><span class="pre">$</span><input id="g-down-step" inputmode="numeric" autocomplete="off" aria-label="Step between down payments"></div>
+          </div>
+          <p class="hint" id="g-down-note"></p>
+        </fieldset>
+      </div>
+
+      <div class="chip-rows">
+        <div class="chip-row">
+          <span class="chip-row-label" id="lbl-terms">Loan terms</span>
+          <div id="term-chips" class="chips" role="group" aria-labelledby="lbl-terms"></div>
+          <span class="chip-add">
+            <span class="inp inp-slim"><input id="term-add" inputmode="numeric" autocomplete="off" placeholder="84" aria-label="Add a loan term in months"><span class="suf">mo</span></span>
+            <button type="button" class="btn-small" id="btn-term-add">Add</button>
+          </span>
+        </div>
+        <div class="chip-row">
+          <span class="chip-row-label" id="lbl-rates">Interest rates</span>
+          <div id="rate-chips" class="chips" role="group" aria-labelledby="lbl-rates"></div>
+          <span class="chip-add">
+            <span class="inp inp-slim"><input id="rate-add" inputmode="decimal" autocomplete="off" placeholder="7.25" aria-label="Add an interest rate in percent"><span class="suf">%</span></span>
+            <button type="button" class="btn-small" id="btn-rate-add">Add</button>
+          </span>
+        </div>
+        <p class="hint chip-hint">Tap a chip to include or hide it in the table. Use × to remove it.</p>
+      </div>
+
+      <div id="grid-out"></div>
+      <p id="grid-legend" class="legend"></p>
+    </section>
+
+    <!-- ── Step 4: dealer sheet check ─────────────────────────────────── -->
+    <section class="card" id="sheet-sec" aria-labelledby="h-sheet">
+      <div class="card-head">
+        <div>
+          <p class="eyebrow">Step 4</p>
+          <h2 id="h-sheet">Dealer sheet check</h2>
+          <p class="lede">The sheets print 3 down payments ($0 · $4,000 · $8,000) across 48 and 72 months. Type the payment range each sheet shows and this tells you what APR that quote really is — and whether it matches the rate written on the sheet.</p>
+        </div>
+      </div>
+      <div id="sheets" class="sheets"></div>
+      <p class="hint sheet-hint">Quotes only match the math when the vehicle’s price, fees, tax, rebate and “amount financed” match the sheet. If they don’t, enter the sheet’s own <em>Amount financed at $0 down</em> in Step 1 and the numbers line up.</p>
+    </section>
+
+    <section class="card notes" aria-labelledby="h-notes">
+      <h2 id="h-notes">How the math works</h2>
+      <ul class="notes-list">
+        <li><strong>Monthly payment</strong> = <span class="mono">P × r ÷ (1 − (1 + r)<sup>−n</sup>)</span>, where P is the amount financed, r is APR ÷ 12 and n is the number of months. A 0% loan simply divides P by n.</li>
+        <li><strong>Sales tax</strong> is charged on the negotiated price + dealer add-ons + doc fee, plus the rebate if “rebate is taxed” is on (Texas treats manufacturer rebates as taxable), minus the trade-in value if “trade-in reduces taxable amount” is on.</li>
+        <li><strong>Amount financed</strong> = price + add-ons + doc fee + title/registration + tax − rebate − trade equity − cash down, when taxes and fees are financed. Untick “Finance taxes &amp; fees” to pay those at signing instead.</li>
+        <li><strong>Total cost</strong> = every payment + cash due at signing + trade equity. <strong>Total interest</strong> = every payment − amount financed.</li>
+        <li>No maintenance, insurance, fuel or repairs are included. This is a calculator, not an offer — dealers can change fees, and lenders set the rate you actually qualify for. Nothing you type leaves this page: it’s saved only in this browser (and in the link, if you copy one).</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="footer wrap">
+    <p>Car Payment Lab · static page, works offline, no tracking. Built for comparing two quotes without the sales pressure.</p>
+  </footer>
+
+  <!-- Detail drawer -->
+  <div id="drawer" class="drawer" hidden>
+    <div class="drawer-scrim" data-drawer-close></div>
+    <section class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title" tabindex="-1">
+      <header class="drawer-head">
+        <h2 id="drawer-title"></h2>
+        <button type="button" class="icon-btn" data-drawer-close aria-label="Close details">✕</button>
+      </header>
+      <div id="drawer-body" class="drawer-body"></div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="math.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

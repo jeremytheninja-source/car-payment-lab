@@ -67,8 +67,9 @@
     const cashDown = clamp0(num(cashDownRaw));
     const taxRate = Math.max(0, num(v.taxRate));
     const msrp = clamp0(num(v.msrp));
-    const discount = Math.min(clamp0(num(v.discount)), msrp);
-    const sellingPrice = msrp - discount;
+    // Cars store the negotiated selling price directly; discount off sticker is derived.
+    const sellingPrice = clamp0(num(v.selling));
+    const discount = Math.max(0, msrp - sellingPrice);
     const addOns = clamp0(num(v.addOns));
     const rebate = clamp0(num(v.rebate));
     const docFee = clamp0(num(v.docFee));

@@ -1,0 +1,15 @@
+{
+  "name": "Car Payment Lab",
+  "short_name": "Car Lab",
+  "description": "Compare monthly car payments across cars, loan terms, interest rates and down payments.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f2f5f9",
+  "theme_color": "#e7f0f8",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

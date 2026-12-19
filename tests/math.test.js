@@ -11,7 +11,7 @@ const baseVehicle = (over) =>
   Object.assign(
     {
       msrp: 43500,
-      discount: 1500,
+      selling: 42000,
       rebate: 1500,
       addOns: 0,
       docFee: 250,

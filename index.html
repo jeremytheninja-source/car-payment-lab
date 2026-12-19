@@ -2,185 +2,160 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Car Payment Lab — compare two dealer quotes</title>
-  <meta name="description" content="Compare monthly car payments across interest rates, loan terms and down payments for two dealer quotes. Everything is calculated in your browser — nothing is sent anywhere.">
-  <meta name="theme-color" content="#0f766e">
-  <meta name="color-scheme" content="light dark">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Ctext x='32' y='45' font-family='system-ui,sans-serif' font-size='36' font-weight='700' text-anchor='middle' fill='%23fff'%3E%24%3C/text%3E%3C/svg%3E">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Car Payment Lab — calm car-deal comparisons</title>
+  <meta name="description" content="Compare monthly car payments across cars, loan terms, interest rates and down payments. Built for the phone, works offline, nothing leaves your device.">
+  <meta name="theme-color" content="#e7f0f8">
+  <meta name="color-scheme" content="light">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Car Lab">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%235d9ec9'/%3E%3Ctext x='32' y='45' font-family='system-ui,sans-serif' font-size='36' font-weight='700' text-anchor='middle' fill='%23fff'%3E%24%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <a class="skip" href="#app">Skip to calculator</a>
+  <div class="mist" aria-hidden="true"></div>
 
-  <header class="topbar">
-    <div class="wrap topbar-inner">
+  <header class="hero">
+    <div class="hero-in">
       <div class="brand">
-        <span class="logo" aria-hidden="true">$</span>
+        <span class="logo" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="26" height="26" fill="none" aria-hidden="true">
+            <path d="M16 6c2.2 2.7 3.3 5.2 3.3 7.6 0 1.4-.4 2.6-1 3.7h-4.6c-.6-1.1-1-2.3-1-3.7C12.7 11.2 13.8 8.7 16 6z" fill="currentColor" opacity=".95"/>
+            <path d="M9.4 12.6c2.3.6 4.1 1.8 5.3 3.4.6.9 1 1.9 1.1 2.9l-3.9.1c-.8-.6-1.5-1.6-2-2.8-.4-1.1-.6-2.3-.5-3.6z" fill="currentColor" opacity=".7"/>
+            <path d="M22.6 12.6c.1 1.3-.1 2.5-.5 3.6-.5 1.2-1.2 2.2-2 2.8l-3.9-.1c.1-1 .5-2 1.1-2.9 1.2-1.6 3-2.8 5.3-3.4z" fill="currentColor" opacity=".7"/>
+            <path d="M6 20.6c3.1.3 5.6 1.2 7.5 2.6h5c1.9-1.4 4.4-2.3 7.5-2.6-.6 2.7-2.3 4.7-5 5.8-1.6.7-3.3 1-5 .9-1.7.1-3.4-.2-5-.9-2.7-1.1-4.4-3.1-5-5.8z" fill="currentColor" opacity=".45"/>
+          </svg>
+        </span>
         <div>
+          <p class="kicker">breathe · compare · decide</p>
           <h1>Car Payment Lab</h1>
-          <p class="tagline">Two dealer sheets, one honest comparison.</p>
         </div>
       </div>
-      <div class="actions">
-        <button type="button" class="btn" id="btn-share">Copy share link</button>
-        <button type="button" class="btn" id="btn-print">Print</button>
-        <button type="button" class="btn btn-quiet" id="btn-reset">Reset</button>
-      </div>
+      <button type="button" class="btn-icon btn-add" id="btn-top-add" aria-label="Add a car" title="Add a car">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
     </div>
   </header>
 
-  <main id="app" class="wrap">
-
-    <div id="banner" class="banner" role="status" hidden></div>
-
-    <!-- ── Step 1: inputs ─────────────────────────────────────────────── -->
-    <section class="card" id="inputs-sec" aria-labelledby="h-inputs">
-      <div class="card-head">
-        <div>
-          <p class="eyebrow">Step 1</p>
-          <h2 id="h-inputs">The two deals</h2>
-          <p class="lede">Type in what’s on each sheet — sticker price, discount, rebate, fees, tax, trade-in, or the sheet’s own “amount financed”. Every table below recalculates as you type.</p>
+  <main id="app">
+    <!-- ── Compare ─────────────────────────────────────────────── -->
+    <section class="view" id="view-compare" role="tabpanel" aria-label="Compare">
+      <div class="card controls-card">
+        <div class="ctl">
+          <p class="ctl-label" id="lbl-term">Loan term</p>
+          <div class="seg" id="term-chips" role="group" aria-labelledby="lbl-term"></div>
         </div>
-      </div>
-      <div id="vehicles" class="vehicles"></div>
-    </section>
-
-    <!-- ── Step 2: spotlight ──────────────────────────────────────────── -->
-    <section class="card" id="glance" aria-labelledby="h-glance">
-      <div class="card-head">
-        <div>
-          <p class="eyebrow">Step 2</p>
-          <h2 id="h-glance">A vs B at a glance</h2>
-          <p class="lede">Pick one term, one rate and one down payment to see both cars side by side.</p>
-        </div>
-        <div class="spot-picks" role="group" aria-label="Spotlight scenario">
-          <label class="pick">Term
-            <select id="spot-term"></select>
-          </label>
-          <label class="pick">APR
-            <select id="spot-rate"></select>
-          </label>
-          <label class="pick">Cash down
-            <select id="spot-down"></select>
-          </label>
-        </div>
-      </div>
-      <div id="spot-cards" class="spot-cards"></div>
-      <p id="spot-verdict" class="verdict"></p>
-    </section>
-
-    <!-- ── Step 3: full grid ──────────────────────────────────────────── -->
-    <section class="card" id="grid-sec" aria-labelledby="h-grid">
-      <div class="card-head">
-        <div>
-          <p class="eyebrow">Step 3</p>
-          <h2 id="h-grid">Every combination</h2>
-          <p class="lede">Rows are cash down. Columns are loan term × interest rate. Tap any number to see how it was built and what it costs over the life of the loan.</p>
-        </div>
-      </div>
-
-      <div class="controls">
-        <div class="control">
-          <label for="g-metric">Show</label>
-          <select id="g-metric">
-            <option value="payment">Monthly payment</option>
-            <option value="financeCharge">Total interest paid</option>
-            <option value="totalCost">Total cost (down + payments)</option>
-            <option value="amountFinanced">Amount financed</option>
-          </select>
-        </div>
-        <div class="control">
-          <label for="g-view">Vehicles</label>
-          <select id="g-view">
-            <option value="compare">A and B side by side</option>
-            <option value="A">Vehicle A only</option>
-            <option value="B">Vehicle B only</option>
-          </select>
-        </div>
-        <div class="control">
-          <label for="g-budget">Target monthly payment (optional)</label>
-          <div class="inp"><span class="pre">$</span><input id="g-budget" inputmode="decimal" autocomplete="off" placeholder="e.g. 600"></div>
-        </div>
-        <fieldset class="control down-range">
-          <legend>Cash down payments</legend>
-          <div class="range-row">
-            <div class="inp"><span class="pre">$</span><input id="g-down-start" inputmode="numeric" autocomplete="off" aria-label="First down payment"></div>
-            <span class="to">to</span>
-            <div class="inp"><span class="pre">$</span><input id="g-down-end" inputmode="numeric" autocomplete="off" aria-label="Last down payment"></div>
-            <span class="to">in steps of</span>
-            <div class="inp"><span class="pre">$</span><input id="g-down-step" inputmode="numeric" autocomplete="off" aria-label="Step between down payments"></div>
+        <div class="ctl">
+          <p class="ctl-label" id="lbl-rate-mode">Interest rate</p>
+          <div class="seg" id="rate-mode" role="group" aria-labelledby="lbl-rate-mode">
+            <button type="button" class="seg-btn" data-mode="shared" aria-pressed="true">Same for all cars</button>
+            <button type="button" class="seg-btn" data-mode="perCar" aria-pressed="false">Set per car</button>
           </div>
-          <p class="hint" id="g-down-note"></p>
-        </fieldset>
+        </div>
+        <div class="ctl" id="shared-rate-box">
+          <div class="chips" id="apr-chips" role="group" aria-label="Quick APR choices"></div>
+          <label class="apr-field">
+            <span class="apr-field-label">Own APR</span>
+            <span class="inp inp-apr"><input id="shared-apr" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-label="Interest rate for all cars in percent"><span class="suf">%</span></span>
+          </label>
+        </div>
+        <p class="hint" id="rate-hint"></p>
       </div>
 
-      <div class="chip-rows">
-        <div class="chip-row">
-          <span class="chip-row-label" id="lbl-terms">Loan terms</span>
-          <div id="term-chips" class="chips" role="group" aria-labelledby="lbl-terms"></div>
-          <span class="chip-add">
-            <span class="inp inp-slim"><input id="term-add" inputmode="numeric" autocomplete="off" placeholder="84" aria-label="Add a loan term in months"><span class="suf">mo</span></span>
-            <button type="button" class="btn-small" id="btn-term-add">Add</button>
-          </span>
+      <div class="card table-card">
+        <div class="table-head">
+          <div>
+            <h2 class="card-title">Monthly payment</h2>
+            <p class="card-sub" id="compare-sub"></p>
+          </div>
+          <button type="button" class="btn-icon" id="btn-table-settings" aria-label="Table settings" title="Table settings">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg>
+          </button>
         </div>
-        <div class="chip-row">
-          <span class="chip-row-label" id="lbl-rates">Interest rates</span>
-          <div id="rate-chips" class="chips" role="group" aria-labelledby="lbl-rates"></div>
-          <span class="chip-add">
-            <span class="inp inp-slim"><input id="rate-add" inputmode="decimal" autocomplete="off" placeholder="7.25" aria-label="Add an interest rate in percent"><span class="suf">%</span></span>
-            <button type="button" class="btn-small" id="btn-rate-add">Add</button>
-          </span>
-        </div>
-        <p class="hint chip-hint">Tap a chip to include or hide it in the table. Use × to remove it.</p>
+        <div id="compare-table"></div>
+        <p class="hint legend" id="compare-legend"></p>
       </div>
-
-      <div id="grid-out"></div>
-      <p id="grid-legend" class="legend"></p>
     </section>
 
-    <!-- ── Step 4: dealer sheet check ─────────────────────────────────── -->
-    <section class="card" id="sheet-sec" aria-labelledby="h-sheet">
-      <div class="card-head">
+    <!-- ── Cars ────────────────────────────────────────────────── -->
+    <section class="view" id="view-cars" role="tabpanel" aria-label="Cars" hidden>
+      <div id="banner" class="banner" role="status" hidden></div>
+      <div class="cars-head">
         <div>
-          <p class="eyebrow">Step 4</p>
-          <h2 id="h-sheet">Dealer sheet check</h2>
-          <p class="lede">The sheets print 3 down payments ($0 · $4,000 · $8,000) across 48 and 72 months. Type the payment range each sheet shows and this tells you what APR that quote really is — and whether it matches the rate written on the sheet.</p>
+          <h2 class="view-title">Your cars</h2>
+          <p class="card-sub">Tap a car to edit its numbers. Changes show up in Compare right away.</p>
         </div>
       </div>
-      <div id="sheets" class="sheets"></div>
-      <p class="hint sheet-hint">Quotes only match the math when the vehicle’s price, fees, tax, rebate and “amount financed” match the sheet. If they don’t, enter the sheet’s own <em>Amount financed at $0 down</em> in Step 1 and the numbers line up.</p>
+      <div id="cars-list" class="car-list"></div>
+      <button type="button" class="btn btn-primary btn-add-car" id="btn-add-car">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Add a car
+      </button>
+
+      <div class="card tools-card">
+        <h3 class="tools-title">Share &amp; tools</h3>
+        <div class="tools-row">
+          <button type="button" class="btn" id="btn-share">Copy share link</button>
+          <button type="button" class="btn" id="btn-print">Print / PDF</button>
+          <button type="button" class="btn btn-quiet" id="btn-reset">Reset</button>
+        </div>
+        <p class="hint">The link carries every number on this page — text it to whoever is helping you shop. Nothing is uploaded anywhere.</p>
+      </div>
     </section>
 
-    <section class="card notes" aria-labelledby="h-notes">
-      <h2 id="h-notes">How the math works</h2>
-      <ul class="notes-list">
-        <li><strong>Monthly payment</strong> = <span class="mono">P × r ÷ (1 − (1 + r)<sup>−n</sup>)</span>, where P is the amount financed, r is APR ÷ 12 and n is the number of months. A 0% loan simply divides P by n.</li>
-        <li><strong>Sales tax</strong> is charged on the negotiated price + dealer add-ons + doc fee, plus the rebate if “rebate is taxed” is on (Texas treats manufacturer rebates as taxable), minus the trade-in value if “trade-in reduces taxable amount” is on.</li>
-        <li><strong>Amount financed</strong> = price + add-ons + doc fee + title/registration + tax − rebate − trade equity − cash down, when taxes and fees are financed. Untick “Finance taxes &amp; fees” to pay those at signing instead.</li>
-        <li><strong>Total cost</strong> = every payment + cash due at signing + trade equity. <strong>Total interest</strong> = every payment − amount financed.</li>
-        <li>No maintenance, insurance, fuel or repairs are included. This is a calculator, not an offer — dealers can change fees, and lenders set the rate you actually qualify for. Nothing you type leaves this page: it’s saved only in this browser (and in the link, if you copy one).</li>
-      </ul>
+    <!-- ── Sheets ──────────────────────────────────────────────── -->
+    <section class="view" id="view-sheets" role="tabpanel" aria-label="Dealer sheet check" hidden>
+      <div class="card">
+        <h2 class="view-title">Dealer sheet check</h2>
+        <p class="lede">Each printed sheet shows monthly payments for <b>$0</b>, <b>$4,000</b> and <b>$8,000</b> down at <b>48</b> and <b>72</b> months. Pick a car, type what its sheet says, and see what APR that quote really is.</p>
+        <div class="chips sheet-picker" id="sheet-car-picker" role="group" aria-label="Choose a car"></div>
+        <div id="sheet-out"></div>
+      </div>
     </section>
   </main>
 
-  <footer class="footer wrap">
-    <p>Car Payment Lab · static page, works offline, no tracking. Built for comparing two quotes without the sales pressure.</p>
-  </footer>
+  <nav class="tabbar" role="tablist" aria-label="Sections">
+    <button type="button" class="tab" role="tab" data-tab="compare" aria-selected="true">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="5" width="7" height="14" rx="2.2"/><rect x="13.5" y="5" width="7" height="14" rx="2.2"/></svg>
+      <span>Compare</span>
+    </button>
+    <button type="button" class="tab" role="tab" data-tab="cars" aria-selected="false">
+      <span class="tab-ico">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 15.2l1.6-4.4A2.3 2.3 0 0 1 7.8 9.3h8.4a2.3 2.3 0 0 1 2.2 1.5l1.6 4.4v3.1a.9.9 0 0 1-.9.9h-1.3a.9.9 0 0 1-.9-.9v-1H7.1v1a.9.9 0 0 1-.9.9H4.9a.9.9 0 0 1-.9-.9z"/><path d="M6.5 16.2h.01M17.5 16.2h.01" stroke-linecap="round" stroke-width="2.2"/></svg>
+        <i class="tab-dot" aria-hidden="true"></i>
+      </span>
+      <span>Cars</span>
+    </button>
+    <button type="button" class="tab" role="tab" data-tab="sheets" aria-selected="false">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.6h6.6L18 8v12.4H7z"/><path d="M13.6 3.6V8H18"/><path d="M9.6 12.4h5.8M9.6 15.6h5.8" stroke-linecap="round"/></svg>
+      <span>Sheets</span>
+    </button>
+  </nav>
 
-  <!-- Detail drawer -->
-  <div id="drawer" class="drawer" hidden>
-    <div class="drawer-scrim" data-drawer-close></div>
-    <section class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title" tabindex="-1">
-      <header class="drawer-head">
-        <h2 id="drawer-title"></h2>
-        <button type="button" class="icon-btn" data-drawer-close aria-label="Close details">✕</button>
+  <!-- ── Bottom sheet (car editor, payment detail, table settings) ── -->
+  <div id="sheet" class="sheet" hidden>
+    <div class="sheet-scrim" data-sheet-close></div>
+    <section class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabindex="-1">
+      <div class="sheet-grip" aria-hidden="true"></div>
+      <header class="sheet-head">
+        <div class="sheet-head-text">
+          <p class="sheet-kicker" id="sheet-kicker"></p>
+          <h2 id="sheet-title"></h2>
+        </div>
+        <button type="button" class="btn-icon" data-sheet-close aria-label="Close">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
       </header>
-      <div id="drawer-body" class="drawer-body"></div>
+      <div class="sheet-body" id="sheet-body"></div>
+      <footer class="sheet-foot" id="sheet-foot" hidden></footer>
     </section>
   </div>
 
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
 
   <script src="math.js"></script>
   <script src="app.js"></script>
